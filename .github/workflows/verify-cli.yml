@@ -46,6 +46,8 @@ jobs:
           persist-credentials: false
       - name: Verify npm, release assets and candidate formula
         id: prepare
+        env:
+          RELEASE_API_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           if [[ "$GITHUB_REPOSITORY" != cognelis/homebrew-tools ]]; then

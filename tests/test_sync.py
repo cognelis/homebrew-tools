@@ -186,6 +186,24 @@ class SyncTest(unittest.TestCase):
             self.assertEqual(sync.download("https://example.org/a", sha_only=True, size=8), sha(b"complete"))
             wait.assert_called_once_with(3)
 
+    def test_token_only_on_direct_github_api_request(self):
+        class Response(io.BytesIO):
+            headers = {}
+
+        api = "https://api.github.com/repos/cognelis/jira-cli/releases/latest"
+        urls = [api, "https://registry.npmjs.org/@cognelis%2fjira-cli/latest",
+                "https://github.com/cognelis/jira-cli/releases/download/v1.2.3/tool.tgz"]
+        with patch.dict(sync.os.environ, RELEASE_API_TOKEN="test-only"), \
+                patch.object(sync.urllib.request, "urlopen", side_effect=[Response() for _ in urls]) as fetch:
+            for url in urls:
+                sync.download(url)
+            first, *others = [call.args[0] for call in fetch.call_args_list]
+            self.assertEqual(first.get_header("Authorization"), "Bearer test-only")
+            redirected = sync.urllib.request.HTTPRedirectHandler().redirect_request(
+                first, None, 302, "", {}, "https://example.org/download")
+            for request in [redirected, *others]:
+                self.assertFalse(request.has_header("Authorization"))
+
 
 class PublishTest(unittest.TestCase):
     def setUp(self):
@@ -226,3 +244,8 @@ class PublishTest(unittest.TestCase):
         self.publish("first", "jira", "newer\n")
         self.publish("second", "jira", "stale\n", success=False)
         self.assertEqual(self.run_git(self.root / "origin.git", "show", "main:Formula/jira.rb"), "newer\n")
+
+    def test_dry_run_after_another_formula_lands(self):
+        self.publish("first", "jira", "newer\n")
+        self.publish("second", "other", "original\n")
+        self.assertEqual(self.run_git(self.root / "origin.git", "rev-list", "--count", "main"), "2\n")

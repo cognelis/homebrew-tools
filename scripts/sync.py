@@ -7,6 +7,7 @@ import hashlib
 import http.client
 import io
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -48,9 +49,15 @@ def version_key(version):
 
 
 def download(url, *, sha_only=False, size=None):
+    request = urllib.request.Request(url)
+    token = os.environ.get("RELEASE_API_TOKEN")
+    if token and url.startswith("https://api.github.com/repos/cognelis/"):
+        # Hosted runners can share the anonymous API quota. Keep credentials
+        # off registry requests, release downloads and all redirect targets.
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(url, timeout=60) as response:
+            with urllib.request.urlopen(request, timeout=60) as response:
                 expected = size if size is not None else response.headers.get("Content-Length")
                 if sha_only:
                     digest = hashlib.sha256()

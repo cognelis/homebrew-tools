@@ -6,15 +6,15 @@ set -euo pipefail
 file="Formula/$1.rb"
 git ls-files --error-unmatch -- "$file" >/dev/null
 git diff --check -- "$file"
-if git diff --quiet HEAD -- "$file"; then
-  git push --dry-run origin HEAD:refs/heads/main
-  exit 0
-fi
-
 base=$(git rev-parse HEAD)
-git config user.name 'github-actions[bot]'
-git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-git commit --only -m "chore: Sync $1 with npm" -- "$file"
+options=()
+if git diff --quiet HEAD -- "$file"; then
+  options+=(--dry-run)
+else
+  git config user.name 'github-actions[bot]'
+  git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+  git commit --only -m "chore: Sync $1 with npm" -- "$file"
+fi
 
 # Other formulae and the M5 Fans cask can land while the install test runs.
 # Never rebase over an intervening edit to this formula or to the release checks.
@@ -25,7 +25,7 @@ for attempt in 1 2 3 4 5 6; do
     exit 1
   }
   git rebase FETCH_HEAD
-  if git push origin HEAD:refs/heads/main; then exit 0; fi
+  if git push "${options[@]}" origin HEAD:refs/heads/main; then exit 0; fi
   sleep "$attempt"
 done
 exit 1
