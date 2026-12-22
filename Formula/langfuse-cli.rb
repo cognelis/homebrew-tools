@@ -3,29 +3,29 @@ class LangfuseCli < Formula
   homepage "https://github.com/cognelis/langfuse-cli"
   license "MIT"
 
-  release = "4.3.0"
+  release = "4.3.1"
 
   on_macos do
     on_arm do
       url "https://github.com/cognelis/langfuse-cli/releases/download/v#{release}/langfuse-cli-darwin-arm64", using: :nounzip
-      sha256 "1dc7528cde3d95e3ed9b364dca904eac09d6f638c2798a93890ae678dd99daca"
+      sha256 "0cafb47c0388df865f84522b8847584c1647cc9062c181e924ef61525ad44131"
     end
 
     on_intel do
       url "https://github.com/cognelis/langfuse-cli/releases/download/v#{release}/langfuse-cli-darwin-amd64", using: :nounzip
-      sha256 "2deed2955f17f0029d42c21e7ae6246d9a0cd256cd33321911dc2a49d75d7086"
+      sha256 "d41d902362afe86b253718cd2369daa6a507f2be854903359a27394ce56c8de6"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/cognelis/langfuse-cli/releases/download/v#{release}/langfuse-cli-linux-arm64", using: :nounzip
-      sha256 "da62f40270fc9778216b7d362e63a14608510803a6ad0f38408c9b4067adf2f5"
+      sha256 "3c37b0c4bb103bd149510815a299edbdf9928e1aa99b2b24fbe4085b48260d40"
     end
 
     on_intel do
       url "https://github.com/cognelis/langfuse-cli/releases/download/v#{release}/langfuse-cli-linux-amd64", using: :nounzip
-      sha256 "42765ef4b6a0f7687e36bb9f35cd1dd95b999d3002b2363efc9870d6bfd0acb4"
+      sha256 "e88c52fd07d658ee89ec848035f77bf16cf87ccfe9a3980871bcb07fb7b4bc64"
     end
   end
 
