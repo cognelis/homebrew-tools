@@ -55,7 +55,7 @@ m5fans-cli status
 
 六个 CLI 的发布工作流在 npm 发布成功后调用[配方检查](.github/workflows/verify-cli.yml)，核对本次发布的标签，在 macOS 上用本地 tap 试装。CLI 仓库只需要读取权限。
 
-[Sync CLI releases](https://github.com/cognelis/homebrew-tools/actions/workflows/sync.yml) 每 10 分钟检查一次 npm，GitHub 调度可能延迟。各工具独立更新。npm 的 `latest` 与 GitHub 正式版一致时，工作流校验下载文件，检查四种系统和架构组合，并在安装后运行 `brew test`。另一个独立任务会复核配方摘要，确认与测试过的配方一致后，使用本仓库的令牌提交到 `main`。版本相同且校验值一致时不产生提交。工作流拒绝降级，也拒绝覆盖同一版本的校验值。
+[Sync CLI releases](https://github.com/cognelis/homebrew-tools/actions/workflows/sync.yml) 每 10 分钟检查一次 npm，GitHub 调度可能延迟。各工具独立更新。npm 的 `latest` 与 GitHub 正式版一致时，工作流校验下载文件，检查四种系统和架构组合，并在 Linux x86_64 上安装后运行 `brew test`。此任务独立于各 CLI 的 macOS 队列。另一个独立任务会复核配方摘要，确认与测试过的配方一致后，使用本仓库的令牌提交到 `main`。版本相同且校验值一致时不产生提交。工作流拒绝降级，也拒绝覆盖同一版本的校验值。
 
 - Argo CD 使用 `SHA256SUMS` 中的标准版压缩包。Langfuse、MongoDB 和 SigNoz 使用 `checksums.txt`。每个下载文件还须匹配 GitHub 提供的摘要。
 - Jira 和 Redys 核对 GitHub 发布包和 npm 的完整性校验值。Redys 还比对标签源码和 npm 包中的程序文件，并核对锁文件的版本。

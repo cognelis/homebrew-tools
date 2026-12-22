@@ -21,7 +21,9 @@ permissions:
 jobs:
   verify:
     if: github.repository_owner == 'cognelis'
-    runs-on: macos-26
+    # Each CLI checks Apple silicon after publishing. The independent tap job
+    # checks Linux x86_64 without waiting for the same macOS runner pool.
+    runs-on: ${{ github.repository == 'cognelis/homebrew-tools' && 'ubuntu-24.04' || 'macos-26' }}
     timeout-minutes: 20
     outputs:
       digest: ${{ steps.prepare.outputs.digest }}
@@ -31,10 +33,16 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_ANALYTICS: '1'
     steps:
+      - name: Set up Linux Homebrew and check out the tap at this commit
+        if: runner.os == 'Linux'
+        uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f
+        with:
+          brew-gh-api-token: ''
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: runner.os == 'macOS'
         with:
           repository: cognelis/homebrew-tools
-          ref: ${{ github.repository == 'cognelis/homebrew-tools' && github.sha || 'main' }}
+          ref: main
           persist-credentials: false
       - name: Verify npm, release assets and candidate formula
         id: prepare
@@ -42,6 +50,8 @@ jobs:
         run: |
           if [[ "$GITHUB_REPOSITORY" != cognelis/homebrew-tools ]]; then
             [[ "$GITHUB_REPOSITORY" == "cognelis/$REPO" && -n "$TAG" ]]
+          else
+            [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
           fi
           formula=$(python3 scripts/sync.py prepare "$REPO" --tag "$TAG")
           git diff --check
@@ -53,9 +63,12 @@ jobs:
         shell: bash
         run: |
           tap="$(brew --repository)/Library/Taps/cognelis/homebrew-tools"
-          mkdir -p "$(dirname "$tap")"
-          [[ ! -e "$tap" ]]
-          ln -s "$GITHUB_WORKSPACE" "$tap"
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            mkdir -p "$(dirname "$tap")"
+            [[ ! -e "$tap" ]]
+            ln -s "$GITHUB_WORKSPACE" "$tap"
+          fi
+          [[ "$tap" -ef "$GITHUB_WORKSPACE" ]]
           brew ruby tests/cli-formulae.rb
           brew install "cognelis/tools/$FORMULA"
           brew test "cognelis/tools/$FORMULA"
