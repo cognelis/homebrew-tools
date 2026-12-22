@@ -205,6 +205,24 @@ class SyncTest(unittest.TestCase):
             self.reject(release, "v89.0.0")
             wait.assert_not_called()
 
+    def test_tap_check_waits_for_npm_when_github_publishes_first(self):
+        release = Release("signoz-cli")
+        with patch.object(sync, "npm_release", side_effect=[{"version": "0.17.0"}, release.npm]), \
+                patch.object(sync, "download", release.download), patch.object(sync.time, "sleep") as wait:
+            sync.prepare(release.repo, "")
+            wait.assert_called_once_with(5)
+        self.assertEqual(sync.current(sync.formula_path(release.repo).read_text()), release.version)
+
+    def test_recheck_github_if_a_different_release_appears_while_waiting(self):
+        release = Release("signoz-cli")
+        before = sync.formula_path(release.repo).read_bytes()
+        with patch.object(sync, "npm_release", side_effect=[{"version": "0.17.0"}, release.npm]), \
+                patch.object(sync, "download", release.download), \
+                patch.object(sync.time, "sleep", side_effect=lambda _: release.release.update(tag_name="v91.0.0")), \
+                self.assertRaisesRegex(ValueError, "GitHub stable release"):
+            sync.prepare(release.repo, "")
+        self.assertEqual(sync.formula_path(release.repo).read_bytes(), before)
+
     def test_retry_short_download_before_accepting_digest(self):
         responses = [io.BytesIO(b"short"), io.BytesIO(b"complete")]
         with patch.object(sync.urllib.request, "urlopen", side_effect=responses), \

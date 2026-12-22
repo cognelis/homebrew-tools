@@ -163,11 +163,19 @@ def redys_pin(source, npm, version):
     return hashlib.sha256(source).hexdigest()
 
 
-def verified_pins(repo, meta):
+def latest_release(repo):
+    release = json.loads(download(f"https://api.github.com/repos/cognelis/{repo}/releases/latest"))
+    require(not release["draft"] and not release["prerelease"] and re.fullmatch("v" + VERSION, release["tag_name"]),
+            f"{repo}: expected a stable GitHub release")
+    return release
+
+
+def verified_pins(repo, meta, release=None):
     version = meta["version"]
     tag = "v" + version
-    release = json.loads(download(f"https://api.github.com/repos/cognelis/{repo}/releases/latest"))
-    require(release["tag_name"] == tag and not release["draft"] and not release["prerelease"],
+    if release is None:
+        release = latest_release(repo)
+    require(release["tag_name"] == tag,
             f"{repo}: GitHub stable release does not match npm {tag}")
     base = f"https://github.com/cognelis/{repo}/releases/download/{tag}"
     assets = {item["name"]: item for item in release["assets"] if item["state"] == "uploaded"}
@@ -225,21 +233,27 @@ def render(repo, text, version, pins):
 def prepare(repo, tag):
     path = formula_path(repo)
     text = path.read_text()
+    release = None
     if tag:
         require(re.fullmatch("v" + VERSION, tag), "invalid release tag")
+    else:
+        # A tap check can start between the GitHub release and its npm publication.
+        release = latest_release(repo)
+        tag = release["tag_name"]
     # npm can acknowledge publication more than two minutes before latest changes.
     # Keep the total backoff under five minutes and never wait on a newer version.
     meta = npm_release(repo)
     for delay in (5, 15, 30, 60, 60, 60, 60):
-        if not tag or version_key(meta["version"]) >= version_key(tag[1:]):
+        if version_key(meta["version"]) >= version_key(tag[1:]):
             break
+        release = None  # Recheck the stable GitHub tag after waiting.
         print(f"{repo}: npm latest is {meta['version']}, waiting {delay}s for {tag}", file=sys.stderr)
         time.sleep(delay)
         meta = npm_release(repo)
     version = meta["version"]
-    require(not tag or tag == "v" + version, f"{repo}: requested {tag}, npm latest is {version}")
+    require(tag == "v" + version, f"{repo}: requested {tag}, npm latest is {version}")
     require(version_key(version) >= version_key(current(text)), "refusing a version downgrade")
-    updated = render(repo, text, version, verified_pins(repo, meta))
+    updated = render(repo, text, version, verified_pins(repo, meta, release))
     if updated != text:
         path.write_text(updated)
     print(f"{repo} v{version} verified ({'update' if updated != text else 'current'})", file=sys.stderr)
