@@ -179,6 +179,32 @@ class SyncTest(unittest.TestCase):
             sync.prepare("jira-cli", "v" + release.version)
             wait.assert_called_once_with(5)
 
+    def test_npm_tag_can_appear_after_two_minutes(self):
+        release = Release("argocd-cli")
+        elapsed = 0
+
+        def advance(seconds):
+            nonlocal elapsed
+            elapsed += seconds
+
+        def fetch(repo):
+            return release.npm if elapsed >= 126 else {"version": "0.6.0"}
+
+        with patch.object(sync, "npm_release", fetch), patch.object(sync.time, "sleep", advance), \
+                patch.object(sync, "download", release.download):
+            sync.prepare(release.repo, "v" + release.version)
+        self.assertEqual(sync.current(sync.formula_path(release.repo).read_text()), release.version)
+        self.assertLessEqual(elapsed, 300)
+
+    def test_stale_latest_times_out_without_installing_and_newer_versions_fail_immediately(self):
+        release = Release("jira-cli")
+        with patch.object(sync.time, "sleep") as wait:
+            self.reject(release, "v91.0.0")
+            self.assertLessEqual(sum(call.args[0] for call in wait.call_args_list), 300)
+            wait.reset_mock()
+            self.reject(release, "v89.0.0")
+            wait.assert_not_called()
+
     def test_retry_short_download_before_accepting_digest(self):
         responses = [io.BytesIO(b"short"), io.BytesIO(b"complete")]
         with patch.object(sync.urllib.request, "urlopen", side_effect=responses), \

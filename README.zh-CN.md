@@ -53,7 +53,7 @@ m5fans-cli status
 
 ### CLI 自动更新
 
-六个 CLI 的发布工作流在 npm 发布成功后调用[配方检查](.github/workflows/verify-cli.yml)，核对本次发布的标签，在 macOS 上用本地 tap 试装。CLI 仓库只需要读取权限。
+六个 CLI 的发布工作流在 npm 发布成功后调用[配方检查](.github/workflows/verify-cli.yml)。如果 npm 的 `latest` 仍是旧版，检查会重试，累计等待不超过五分钟。如果已经出现更新的版本，检查会立即报错。只有版本与本次标签一致，才会在 macOS 上用本地 tap 试装。CLI 仓库只需要读取权限。
 
 [Sync CLI releases](https://github.com/cognelis/homebrew-tools/actions/workflows/sync.yml) 每 10 分钟检查一次 npm，GitHub 调度可能延迟。各工具独立更新。npm 的 `latest` 与 GitHub 正式版一致时，工作流校验下载文件，检查四种系统和架构组合，并在 Linux x86_64 上安装后运行 `brew test`。此任务独立于各 CLI 的 macOS 队列。另一个独立任务会复核配方摘要，确认与测试过的配方一致后，使用本仓库的令牌提交到 `main`。版本相同且校验值一致时不产生提交。工作流拒绝降级，也拒绝覆盖同一版本的校验值。
 

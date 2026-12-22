@@ -227,15 +227,17 @@ def prepare(repo, tag):
     text = path.read_text()
     if tag:
         require(re.fullmatch("v" + VERSION, tag), "invalid release tag")
-    # npm publish can finish before a registry edge serves the new dist-tag.
-    for delay in (0, 5, 15, 30, 60):
-        if delay:
-            time.sleep(delay)
-        meta = npm_release(repo)
-        version = meta["version"]
-        if not tag or version_key(version) >= version_key(tag[1:]):
+    # npm can acknowledge publication more than two minutes before latest changes.
+    # Keep the total backoff under five minutes and never wait on a newer version.
+    meta = npm_release(repo)
+    for delay in (5, 15, 30, 60, 60, 60, 60):
+        if not tag or version_key(meta["version"]) >= version_key(tag[1:]):
             break
-    require(not tag or tag == "v" + version, "requested tag does not match npm latest")
+        print(f"{repo}: npm latest is {meta['version']}, waiting {delay}s for {tag}", file=sys.stderr)
+        time.sleep(delay)
+        meta = npm_release(repo)
+    version = meta["version"]
+    require(not tag or tag == "v" + version, f"{repo}: requested {tag}, npm latest is {version}")
     require(version_key(version) >= version_key(current(text)), "refusing a version downgrade")
     updated = render(repo, text, version, verified_pins(repo, meta))
     if updated != text:

@@ -53,7 +53,7 @@ To return control to macOS, select **System** or run `m5fans-cli auto`. Quitting
 
 ### Automated CLI updates
 
-Each CLI's release workflow calls [the formula check](.github/workflows/verify-cli.yml) after npm publication. The check verifies the exact tag and installs the candidate from a local tap on macOS. The CLI repositories need only read access.
+Each CLI's release workflow calls [the formula check](.github/workflows/verify-cli.yml) after npm publication. If npm still reports an older `latest`, the check retries with up to five minutes of total backoff. A newer version fails the check immediately. The check verifies the exact tag and installs the candidate from a local tap on macOS. The CLI repositories need only read access.
 
 [Sync CLI releases](https://github.com/cognelis/homebrew-tools/actions/workflows/sync.yml) checks npm every ten minutes. GitHub can delay scheduled runs. Each changed package runs independently. The tap requires matching stable npm `latest` and GitHub releases, checks the downloaded files, resolves all four OS and CPU combinations and runs `brew test` on Linux x86_64. The tap runs independently of the macOS job queue. A separate runner rechecks the tested formula digest before pushing to `main` with this repository's token. Unchanged versions produce no commits. Older versions and new checksums for an existing version are rejected.
 
