@@ -1,0 +1,51 @@
+name: Update a verified CLI
+
+on:
+  workflow_call:
+    inputs:
+      repo:
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  test:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/verify-cli.yml
+    with:
+      repo: ${{ inputs.repo }}
+
+  publish:
+    needs: test
+    if: >-
+      github.repository == 'cognelis/homebrew-tools' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Recompute on a clean runner. Never execute downloaded CLIs in the write job.
+      - name: Recheck the candidate against the tested formula
+        id: check
+        env:
+          REPO: ${{ inputs.repo }}
+          DIGEST: ${{ needs.test.outputs.digest }}
+        shell: bash
+        run: |
+          formula=$(python3 scripts/sync.py prepare "$REPO")
+          [[ "$(sha256sum "Formula/$formula.rb" | cut -d' ' -f1)" == "$DIGEST" ]]
+          echo "formula=$formula" >> "$GITHUB_OUTPUT"
+      - name: Commit only this formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORMULA: ${{ steps.check.outputs.formula }}
+        run: |
+          gh auth setup-git
+          bash scripts/publish.sh "$FORMULA"

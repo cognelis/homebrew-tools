@@ -51,6 +51,26 @@ m5fans-cli status
 
 ## 维护
 
-CLI 发布后，在对应配方中同步版本和 SHA-256。Argo CD 使用标准版的 `SHA256SUMS`，Langfuse、MongoDB 和 SigNoz 使用 `checksums.txt`。Jira 校验发布的 npm 压缩包，Redys 校验包含 `package-lock.json` 的标签源码包。运行 `brew ruby tests/cli-formulae.rb` 检查四种平台组合。安装后运行 `brew test cognelis/tools/cognelis-jira-cli` 等命令，离线校验版本和内置 Skill。
+### CLI 自动更新
+
+六个 CLI 的发布工作流在 npm 发布成功后调用[配方检查](.github/workflows/verify-cli.yml)，核对本次发布的标签，在 macOS 上用本地 tap 试装。CLI 仓库只需要读取权限。
+
+[Sync CLI releases](https://github.com/cognelis/homebrew-tools/actions/workflows/sync.yml) 每 10 分钟检查一次 npm，GitHub 调度可能延迟。各工具独立更新。npm 的 `latest` 与 GitHub 正式版一致时，工作流校验下载文件，检查四种系统和架构组合，并在安装后运行 `brew test`。另一个独立任务会复核配方摘要，确认与测试过的配方一致后，使用本仓库的令牌提交到 `main`。版本相同且校验值一致时不产生提交。工作流拒绝降级，也拒绝覆盖同一版本的校验值。
+
+- Argo CD 使用 `SHA256SUMS` 中的标准版压缩包。Langfuse、MongoDB 和 SigNoz 使用 `checksums.txt`。每个下载文件还须匹配 GitHub 提供的摘要。
+- Jira 和 Redys 核对 GitHub 发布包和 npm 的完整性校验值。Redys 还比对标签源码和 npm 包中的程序文件，并核对锁文件的版本。
+
+需要重试时，在 **Sync CLI releases → Run workflow** 中选择 `main`。工作流会重新检查全部六个包并发布验证通过的升级，无需重发 npm。直接推送到本仓库只触发检查。若仓库连续 60 天没有活动，GitHub 可能暂停定时任务，可在 Actions 中重新启用。
+
+在本仓库使用 Python 3.10 或更高版本和 Homebrew 运行以下检查。最后一条命令仅在本地为 Jira 生成配方变更。
+
+```sh
+python3 -m unittest discover -s tests -p 'test_sync.py'
+python3 scripts/sync.py plan
+brew ruby tests/cli-formulae.rb
+python3 scripts/sync.py prepare jira-cli
+```
+
+### M5 Fans
 
 M5 Fans 的[发布流程](https://github.com/cognelis/m5-fans/blob/main/.github/workflows/release.yml)会更新版本和校验值。可运行 `brew ruby tests/m5-fans.rb` 在临时目录模拟安装及升级，测试不会调节真实风扇。

@@ -51,6 +51,26 @@ To return control to macOS, select **System** or run `m5fans-cli auto`. Quitting
 
 ## Maintenance
 
-For each CLI release, update its version and SHA-256 pins in the corresponding formula. Use `SHA256SUMS` for the standard Argo CD archives and `checksums.txt` for Langfuse, MongoDB and SigNoz. Hash the released npm tarball for Jira and the tagged source archive containing `package-lock.json` for Redys. Run `brew ruby tests/cli-formulae.rb` to check all four platform combinations. After installation, run `brew test cognelis/tools/cognelis-jira-cli` or the corresponding formula test to check the version and bundled Skill offline.
+### Automated CLI updates
+
+Each CLI's release workflow calls [the formula check](.github/workflows/verify-cli.yml) after npm publication. The check verifies the exact tag and installs the candidate from a local tap on macOS. The CLI repositories need only read access.
+
+[Sync CLI releases](https://github.com/cognelis/homebrew-tools/actions/workflows/sync.yml) checks npm every ten minutes. GitHub can delay scheduled runs. Each changed package runs independently. The tap requires matching stable npm `latest` and GitHub releases, checks the downloaded files, resolves all four OS and CPU combinations and runs `brew test`. A separate runner rechecks the tested formula digest before pushing to `main` with this repository's token. Unchanged versions produce no commits. Older versions and new checksums for an existing version are rejected.
+
+- Argo CD uses the standard archives in `SHA256SUMS`. Langfuse, MongoDB and SigNoz use `checksums.txt`. Each download must also match its GitHub asset digest.
+- Jira and Redys check the published tarball against npm integrity. Redys also compares the tagged source files to the npm package and verifies its lockfile version.
+
+To retry without republishing to npm, run **Sync CLI releases → Run workflow** on `main`. This rechecks all six packages and publishes any verified upgrades. Pushes to the tap only run checks. GitHub may disable schedules after 60 days of repository inactivity. Re-enable the workflow in Actions if needed.
+
+From this repository, run the following checks with Python 3.10+ and Homebrew. The last command prepares a local diff for one CLI without pushing.
+
+```sh
+python3 -m unittest discover -s tests -p 'test_sync.py'
+python3 scripts/sync.py plan
+brew ruby tests/cli-formulae.rb
+python3 scripts/sync.py prepare jira-cli
+```
+
+### M5 Fans
 
 M5 Fans publishes version and checksum updates from its [release workflow](https://github.com/cognelis/m5-fans/blob/main/.github/workflows/release.yml). Run `brew ruby tests/m5-fans.rb` to check the cask steps using a temporary stand-in for the helper. The test does not control real fans.

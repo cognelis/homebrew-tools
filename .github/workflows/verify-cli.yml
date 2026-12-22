@@ -1,0 +1,61 @@
+name: Verify Homebrew formula
+
+on:
+  workflow_call:
+    inputs:
+      repo:
+        description: CLI repository name within cognelis
+        type: string
+        required: true
+      tag:
+        description: Exact tag that just published to npm
+        type: string
+        default: ''
+    outputs:
+      digest:
+        value: ${{ jobs.verify.outputs.digest }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.repository_owner == 'cognelis'
+    runs-on: macos-15
+    timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.prepare.outputs.digest }}
+    env:
+      REPO: ${{ inputs.repo }}
+      TAG: ${{ inputs.tag }}
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_ANALYTICS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cognelis/homebrew-tools
+          ref: ${{ github.repository == 'cognelis/homebrew-tools' && github.sha || 'main' }}
+          persist-credentials: false
+      - name: Verify npm, release assets and candidate formula
+        id: prepare
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REPOSITORY" != cognelis/homebrew-tools ]]; then
+            [[ "$GITHUB_REPOSITORY" == "cognelis/$REPO" && -n "$TAG" ]]
+          fi
+          formula=$(python3 scripts/sync.py prepare "$REPO" --tag "$TAG")
+          git diff --check
+          echo "formula=$formula" >> "$GITHUB_OUTPUT"
+          echo "digest=$(shasum -a 256 "Formula/$formula.rb" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Install from this checkout and test the CLI and bundled Skill
+        env:
+          FORMULA: ${{ steps.prepare.outputs.formula }}
+        shell: bash
+        run: |
+          tap="$(brew --repository)/Library/Taps/cognelis/homebrew-tools"
+          mkdir -p "$(dirname "$tap")"
+          [[ ! -e "$tap" ]]
+          ln -s "$GITHUB_WORKSPACE" "$tap"
+          brew ruby tests/cli-formulae.rb
+          brew install "cognelis/tools/$FORMULA"
+          brew test "cognelis/tools/$FORMULA"

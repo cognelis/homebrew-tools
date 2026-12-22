@@ -1,0 +1,57 @@
+name: Sync CLI releases
+
+on:
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - 'Formula/**'
+      - 'scripts/**'
+      - 'tests/cli-formulae.rb'
+      - 'tests/test_sync.py'
+      - 'README*.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-cli-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'cognelis/homebrew-tools' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      repos: ${{ steps.scan.outputs.repos }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_sync.py' -v
+      - name: Find new stable versions or recheck all pins
+        id: scan
+        shell: bash
+        run: |
+          options=()
+          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then options+=(--all); fi
+          repos=$(python3 scripts/sync.py plan "${options[@]}")
+          echo "repos=$repos" >> "$GITHUB_OUTPUT"
+          echo "Selected repositories: $repos"
+
+  sync:
+    needs: plan
+    if: needs.plan.outputs.repos != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: ${{ fromJSON(needs.plan.outputs.repos) }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/update-cli.yml
+    with:
+      repo: ${{ matrix.repo }}
