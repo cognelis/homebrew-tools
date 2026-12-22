@@ -1,8 +1,8 @@
 class RedysCli < Formula
   desc "Inspect and manage Redis keys with connection profiles"
   homepage "https://github.com/cognelis/redis-cli"
-  url "https://github.com/cognelis/redis-cli/archive/refs/tags/v1.4.0.tar.gz"
-  sha256 "dade0a0cb88a5efb0f9a818b79ef97e4984bcf5d0312b12f718815dcd46b41ce"
+  url "https://github.com/cognelis/redis-cli/archive/refs/tags/v1.4.1.tar.gz"
+  sha256 "0c9d1a7eb5b2d748b52f76ee3f0aff8bb4bc99bc8bf8a601a60dec1f7a11e28e"
   license "MIT"
 
   depends_on "node"
