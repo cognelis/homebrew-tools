@@ -3,29 +3,29 @@ class SignozCli < Formula
   homepage "https://github.com/cognelis/signoz-cli"
   license "MIT"
 
-  release = "0.17.0"
+  release = "0.17.1"
 
   on_macos do
     on_arm do
       url "https://github.com/cognelis/signoz-cli/releases/download/v#{release}/signoz-cli-darwin-arm64", using: :nounzip
-      sha256 "16b5931a1780a4c005e90bcdf873ac53b0e69f98e4289cc980c15090af62bfa5"
+      sha256 "f3445f6892f8d131409f47b5aa2beaf36aaf1123ad1cf62901d15d0619d69342"
     end
 
     on_intel do
       url "https://github.com/cognelis/signoz-cli/releases/download/v#{release}/signoz-cli-darwin-amd64", using: :nounzip
-      sha256 "419bdc37774df5bbfb0774e95dbf83bcc69911984c3ff48145bef7bc8fd35160"
+      sha256 "70c905616ad47451861dff1151495db3132b852dddbb86b0a1f24e86873f8b48"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/cognelis/signoz-cli/releases/download/v#{release}/signoz-cli-linux-arm64", using: :nounzip
-      sha256 "155dcd2c2784b73fcf50587498b8e3bff7abe968016f8845a7a56b506f843e0e"
+      sha256 "0231fac5cef1dcbd772628dfa6f7a11261d8efc0094d2b633b14396eaeb5ea29"
     end
 
     on_intel do
       url "https://github.com/cognelis/signoz-cli/releases/download/v#{release}/signoz-cli-linux-amd64", using: :nounzip
-      sha256 "8588e6433a2a5727a6062cecf61bb8ccef18ad47d85cb5ec780cbcc848ad1361"
+      sha256 "54ff0c23612b25e95ad00f71e14b95a6c526933d56c2b0e491bbd0dc71bbca0e"
     end
   end
 
