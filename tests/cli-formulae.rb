@@ -6,10 +6,17 @@ require "formulary"
 require "simulate_system"
 
 root = Pathname(__dir__).parent
-jira = root/"Formula/cognelis-jira-cli.rb"
-raise "Missing Jira alias" if (root/"Aliases/jira-cli").realpath != jira.realpath
-
 formulae = %w[argocd-cli cognelis-jira-cli langfuse-cli mongodb-cli redys-cli signoz-cli]
+
+# Homebrew checks aliases when looking for installed kegs. Core already owns jira-cli.
+raise "Jira alias conflicts with Homebrew core" if (root/"Aliases/jira-cli").symlink?
+
+%w[README.md README.zh-CN.md].each do |doc|
+  commands = (root/doc).read.scan(%r{brew install cognelis/tools/[\w-]+})
+  expected = formulae.map { |name| "brew install cognelis/tools/#{name}" }
+  raise "#{doc} must use the canonical formula names" if commands.sort != expected.sort
+end
+
 platforms = { macos: "darwin", linux: "linux" }
 cpus = { arm: "arm64", intel: "amd64" }
 targets = platforms.keys.product(cpus.keys)

@@ -9,7 +9,7 @@
 | 工具 | 用途 | 安装命令 |
 | --- | --- | --- |
 | [`argocd-cli`](https://github.com/cognelis/argocd-cli) | 排查部署并管理 Argo CD 应用 | `brew install cognelis/tools/argocd-cli` |
-| [`jira-cli`](https://github.com/cognelis/jira-cli) | 用 JQL 查询 Jira Cloud 和 Data Center 工单 | `brew install cognelis/tools/jira-cli` |
+| [`jira-cli`](https://github.com/cognelis/jira-cli) | 用 JQL 查询 Jira Cloud 和 Data Center 工单 | `brew install cognelis/tools/cognelis-jira-cli` |
 | [`langfuse-cli`](https://github.com/cognelis/langfuse-cli) | 查询调用链、观测记录和提示词 | `brew install cognelis/tools/langfuse-cli` |
 | [`mongodb-cli`](https://github.com/cognelis/mongodb-cli) | 查询文档并管理 MongoDB 集合和索引 | `brew install cognelis/tools/mongodb-cli` |
 | [`redys-cli`](https://github.com/cognelis/redis-cli) | 扫描 Redis 键并读取数据 | `brew install cognelis/tools/redys-cli` |
@@ -17,15 +17,15 @@
 
 Argo CD、Langfuse、MongoDB 和 SigNoz 直接使用对应系统和架构的发布文件，支持 ARM64 和 x86_64。Argo CD 默认安装标准版。Jira 和 Redys 使用 Homebrew 管理的 Node.js。Redys 也提供 `redis-agent-cli`，安装时按版本库的锁文件下载依赖。
 
-本仓库的 `jira-cli` 是 `cognelis-jira-cli` 的别名。请保留 `cognelis/tools/` 前缀，以便与 Homebrew 官方仓库中提供 `jira` 命令的同名配方区分。若此前通过 npm 全局安装过同一命令，可用 `type -a jira-cli` 检查当前使用的版本来源。
+安装 Jira 时请使用 `cognelis/tools/cognelis-jira-cli`，安装后运行 `jira-cli`。它可以与 Homebrew 官方仓库的 `jira-cli` 配方共存，后者提供的命令是 `jira`。若此前通过 npm 全局安装过同一命令，可用 `type -a jira-cli` 检查当前使用的版本来源。
 
 以 Jira 为例，查看内置 Skill、升级和卸载的命令如下。
 
 ```sh
 jira-cli --version
 jira-cli skills show
-brew upgrade cognelis/tools/jira-cli
-brew uninstall cognelis/tools/jira-cli
+brew upgrade cognelis/tools/cognelis-jira-cli
+brew uninstall cognelis/tools/cognelis-jira-cli
 ```
 
 ## M5 Fans
@@ -51,6 +51,6 @@ m5fans-cli status
 
 ## 维护
 
-CLI 发布后，在对应配方中同步版本和 SHA-256。Argo CD 使用标准版的 `SHA256SUMS`，Langfuse、MongoDB 和 SigNoz 使用 `checksums.txt`。Jira 校验发布的 npm 压缩包，Redys 校验包含 `package-lock.json` 的标签源码包。运行 `brew ruby tests/cli-formulae.rb` 检查四种平台组合。安装后运行 `brew test cognelis/tools/jira-cli` 等命令，离线校验版本和内置 Skill。
+CLI 发布后，在对应配方中同步版本和 SHA-256。Argo CD 使用标准版的 `SHA256SUMS`，Langfuse、MongoDB 和 SigNoz 使用 `checksums.txt`。Jira 校验发布的 npm 压缩包，Redys 校验包含 `package-lock.json` 的标签源码包。运行 `brew ruby tests/cli-formulae.rb` 检查四种平台组合。安装后运行 `brew test cognelis/tools/cognelis-jira-cli` 等命令，离线校验版本和内置 Skill。
 
 M5 Fans 的[发布流程](https://github.com/cognelis/m5-fans/blob/main/.github/workflows/release.yml)会更新版本和校验值。可运行 `brew ruby tests/m5-fans.rb` 在临时目录模拟安装及升级，测试不会调节真实风扇。

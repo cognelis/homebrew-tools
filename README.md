@@ -9,7 +9,7 @@ Install on macOS or Linux using the full formula name. Homebrew taps the reposit
 | Tool | Purpose | Install |
 | --- | --- | --- |
 | [`argocd-cli`](https://github.com/cognelis/argocd-cli) | Inspect deployments and manage Argo CD applications | `brew install cognelis/tools/argocd-cli` |
-| [`jira-cli`](https://github.com/cognelis/jira-cli) | Search Jira Cloud and Data Center issues with JQL | `brew install cognelis/tools/jira-cli` |
+| [`jira-cli`](https://github.com/cognelis/jira-cli) | Search Jira Cloud and Data Center issues with JQL | `brew install cognelis/tools/cognelis-jira-cli` |
 | [`langfuse-cli`](https://github.com/cognelis/langfuse-cli) | Query traces, observations and prompts | `brew install cognelis/tools/langfuse-cli` |
 | [`mongodb-cli`](https://github.com/cognelis/mongodb-cli) | Query documents and manage MongoDB collections and indexes | `brew install cognelis/tools/mongodb-cli` |
 | [`redys-cli`](https://github.com/cognelis/redis-cli) | Scan keys and inspect Redis values | `brew install cognelis/tools/redys-cli` |
@@ -17,15 +17,15 @@ Install on macOS or Linux using the full formula name. Homebrew taps the reposit
 
 Argo CD, Langfuse, MongoDB and SigNoz use the upstream ARM64 or x86_64 release for your platform. Argo CD installs the standard edition. Jira and Redys use Homebrew’s Node.js. Redys also provides `redis-agent-cli` and installs dependencies from the upstream lockfile.
 
-The `jira-cli` alias in this tap points to `cognelis-jira-cli`. Keep the `cognelis/tools/` prefix to distinguish it from the Homebrew core formula that installs `jira`. If you installed the same tool globally with npm, use `type -a jira-cli` to see which copy your shell runs.
+Install Jira with `cognelis/tools/cognelis-jira-cli` and run it with `jira-cli`. This formula can coexist with Homebrew core’s `jira-cli` formula, which provides the `jira` command. If you installed the same tool globally with npm, use `type -a jira-cli` to see which copy your shell runs.
 
 For example, use these commands to inspect the bundled Skill, upgrade Jira or remove it.
 
 ```sh
 jira-cli --version
 jira-cli skills show
-brew upgrade cognelis/tools/jira-cli
-brew uninstall cognelis/tools/jira-cli
+brew upgrade cognelis/tools/cognelis-jira-cli
+brew uninstall cognelis/tools/cognelis-jira-cli
 ```
 
 ## M5 Fans
@@ -51,6 +51,6 @@ To return control to macOS, select **System** or run `m5fans-cli auto`. Quitting
 
 ## Maintenance
 
-For each CLI release, update its version and SHA-256 pins in the corresponding formula. Use `SHA256SUMS` for the standard Argo CD archives and `checksums.txt` for Langfuse, MongoDB and SigNoz. Hash the released npm tarball for Jira and the tagged source archive containing `package-lock.json` for Redys. Run `brew ruby tests/cli-formulae.rb` to check all four platform combinations. After installation, run `brew test cognelis/tools/jira-cli` or the corresponding formula test to check the version and bundled Skill offline.
+For each CLI release, update its version and SHA-256 pins in the corresponding formula. Use `SHA256SUMS` for the standard Argo CD archives and `checksums.txt` for Langfuse, MongoDB and SigNoz. Hash the released npm tarball for Jira and the tagged source archive containing `package-lock.json` for Redys. Run `brew ruby tests/cli-formulae.rb` to check all four platform combinations. After installation, run `brew test cognelis/tools/cognelis-jira-cli` or the corresponding formula test to check the version and bundled Skill offline.
 
 M5 Fans publishes version and checksum updates from its [release workflow](https://github.com/cognelis/m5-fans/blob/main/.github/workflows/release.yml). Run `brew ruby tests/m5-fans.rb` to check the cask steps using a temporary stand-in for the helper. The test does not control real fans.
