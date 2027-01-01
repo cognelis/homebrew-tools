@@ -3,29 +3,29 @@ class ArgocdCli < Formula
   homepage "https://github.com/cognelis/argocd-cli"
   license "MIT"
 
-  release = "0.6.2"
+  release = "0.7.0"
 
   on_macos do
     on_arm do
       url "https://github.com/cognelis/argocd-cli/releases/download/v#{release}/argocd-cli-#{release}-darwin-arm64.tgz"
-      sha256 "1e935d4b43922a2760ba158e0bb57cb90d2b9c4330cd65b87cbdbacdc7d33436"
+      sha256 "1a7b6de6f84d01746fac89e05ffa1d82b2ae109a574c5035a8825b5c669d2b05"
     end
 
     on_intel do
       url "https://github.com/cognelis/argocd-cli/releases/download/v#{release}/argocd-cli-#{release}-darwin-x64.tgz"
-      sha256 "257038588a4f1c8da4a19b415ca7c7ad5efc85993ab2affac9ea7a0755fa9270"
+      sha256 "7c88dae9421884f0ec70b1f42428c159b36953e1f5b197c51b87aed267139a39"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/cognelis/argocd-cli/releases/download/v#{release}/argocd-cli-#{release}-linux-arm64.tgz"
-      sha256 "1e527a77b5fd05b4e63501d9083cc776a1afc343ebe764d96eb4f49ca29c9881"
+      sha256 "d597e6c93a7fd7f55c94dede49c2204b6a01d3fdecc5fc1e3cd5ad51f6a92a68"
     end
 
     on_intel do
       url "https://github.com/cognelis/argocd-cli/releases/download/v#{release}/argocd-cli-#{release}-linux-x64.tgz"
-      sha256 "c1d07f902c3775cad357bdbfb23f5728aad327e3fbb76d655de61b68fc50b74f"
+      sha256 "8c681ba712b7f6177e081b3c08e5d38ee0881ec8f655369bfe2606fa93e7b89a"
     end
   end
 
