@@ -3,29 +3,29 @@ class MongodbCli < Formula
   homepage "https://github.com/cognelis/mongodb-cli"
   license "MIT"
 
-  release = "0.16.1"
+  release = "0.16.2"
 
   on_macos do
     on_arm do
       url "https://github.com/cognelis/mongodb-cli/releases/download/v#{release}/mongodb-cli-darwin-arm64", using: :nounzip
-      sha256 "5dda5f1cdfe821c85edf9892314a003acbff61f1c3f0364a76b5cf830631bac2"
+      sha256 "44ff89c50bd414b61d93a0eb7c7b6eb063f4fdfc70cdb8b2873f3352a4512353"
     end
 
     on_intel do
       url "https://github.com/cognelis/mongodb-cli/releases/download/v#{release}/mongodb-cli-darwin-amd64", using: :nounzip
-      sha256 "befcb1c3657d0d097274caea66ab86a8bb0a86506a92ed08c378af1c77947b3e"
+      sha256 "efa8746f4858ee3469ae9dd956db3457b5610f72b9163c3b0ebabdb7f73caa97"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/cognelis/mongodb-cli/releases/download/v#{release}/mongodb-cli-linux-arm64", using: :nounzip
-      sha256 "fdc6bd9d433e74401d6c8a26d82f3931d1b202a787b2bbafde962021df7474bc"
+      sha256 "eeaa15e6df4a69548306b8dc4666c7e71e3df1633110106fb3c35d8d01ca2967"
     end
 
     on_intel do
       url "https://github.com/cognelis/mongodb-cli/releases/download/v#{release}/mongodb-cli-linux-amd64", using: :nounzip
-      sha256 "106c0ac34374c9fab44c78ea25f79d771c75cc91867f1be875bb93ae0d0873d8"
+      sha256 "2ccf048c9b2a0a64e33aef74d716342598a402d821da1f2eb96fe4f5f886e410"
     end
   end
 
