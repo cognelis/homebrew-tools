@@ -1,8 +1,8 @@
 class CognelisJiraCli < Formula
   desc "Search Jira Cloud and Data Center issues with JQL"
   homepage "https://github.com/cognelis/jira-cli"
-  url "https://github.com/cognelis/jira-cli/releases/download/v0.15.1/cognelis-jira-cli-0.15.1.tgz"
-  sha256 "b9a4d4a86ff16e95e803cf50948fcc97e96afd4968ffab809d81ef655265eb26"
+  url "https://github.com/cognelis/jira-cli/releases/download/v0.15.2/cognelis-jira-cli-0.15.2.tgz"
+  sha256 "02d6ac26f54d95b08b41000db06046861398f8bedcb833d1f065913e7a3f5742"
   license "MIT"
 
   depends_on "node"
